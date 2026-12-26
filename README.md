@@ -3,7 +3,7 @@
 Citation-grounded question answering over 3GPP specifications (starting with TS 38.300, v j50 / Release 19).
 
 You ask a question in plain words; specrag finds the matching sections of the spec, gives them to a
-local model, and returns an answer in which every claim cites its section as `[§9.2.5]`. If the
+local model, and returns an answer. The model is told to cite each claim as `[§9.2.5]`. If the
 sections do not contain the answer, the model must say `NOT FOUND IN THE PROVIDED SECTIONS`. The
 project also measures how well that works, on a test set written for it. It is retrieval-augmented
 question answering, not an agent. A 4-minute walk-through for showing it live is in
@@ -124,7 +124,7 @@ checks that every quote really is in the spec and in no other section. 74 questi
 question is a paraphrase when it shares under 70% of its content words with the gold section, and
 that 70% cut was chosen after looking at the first 99 questions. All questions were written by
 reading the gold passage, so the keyword scores are an upper bound that mostly tests word
-matching; the paraphrase scores are the more honest retrieval figure. A section counts once,
+matching; the paraphrase scores are the better guide to real retrieval quality. A section counts once,
 however many parts it was split into.
 
 | Method | hit@1 | hit@5 | hit@10 | MRR@10 | paraphrase hit@10 |
@@ -215,7 +215,7 @@ the grade, and "always supported" would agree with the labels 92% of the time, s
 are not trusted. Only 10 answers are partial or wrong and 8 unsupported, so every number in this table
 rests on very few examples. The overlap score also compares the answer with the same reference
 sentence the labeller used, and 51 of the 97 correct answers contain that sentence word for word,
-so treat it as "consistent with the labels", not as a validated metric. The labels are the reference; the overlap scores are the
+so it shows consistency with the labels and has not been validated as a metric. The labels are the reference; the overlap scores are the
 automatic signal to compare configurations with, and a change that moves answers should be
 re-labelled.
 
@@ -374,7 +374,7 @@ written to be hard, so part of the gap below is difficulty and not only overfitt
 | keyword hit@10 | 73/74 | 20/20 |
 | paraphrase hit@10 | 43/52 (83%) | 13/20 (65%) |
 
-Keyword questions are solved; paraphrases are the weakness, and the main set probably flatters us.
+Keyword questions are found almost every time; paraphrases are the weakness, and the main set probably overstates how well search works.
 With the answer text in the prompt, the model got 27 of 30 held-out questions right (labelled by Claude, not saved as a file;
 2 partial, 1 refused although the text was there); 10 of 40 never got the answer text (main set: 25
 of 126). Search is the weaker half.
@@ -481,8 +481,8 @@ could not encode the input it echoed); and one slow `/ask` made `/health` time o
 ### Web page
 
 Open **http://127.0.0.1:8000/** while `specrag serve` is running (nothing to install: the page is
-one HTML file plus its fonts, served by the API). It is built for reading specifications, not as a
-chat window:
+one HTML file plus its fonts, served by the API). The page is laid out for reading specification
+text:
 
 - **Header:** the active specification (read from `/health`, for example `3GPP TS 38.300 j50`), a
   theme toggle, and settings (theme: system, dark or light; text size). The theme is dark by
