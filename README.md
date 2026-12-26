@@ -77,7 +77,7 @@ API (Step 7; `pip install -e ".[api]"` first, which `.[dev]` already includes).
 chunks and writes one JSON object per line. `data/` is git-ignored. Tests that need the real spec
 skip themselves when it is absent.
 
-## Step 1: what a chunk is
+## Step 1: what a chunk is?
 
 One chunk is one section of the spec, or one part of it when the section is long (about 300 words
 per part, split between paragraphs, never inside one). Fields: `id`, `spec`, `version`, `section`
