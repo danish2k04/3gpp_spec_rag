@@ -2,6 +2,35 @@
 
 Citation-grounded question answering over 3GPP specifications (starting with TS 38.300, v j50 / Release 19).
 
+You ask a question in plain words; specrag finds the matching sections of the spec, gives them to a
+local model, and returns an answer in which every claim cites its section as `[§9.2.5]`. If the
+sections do not contain the answer, the model must say `NOT FOUND IN THE PROVIDED SECTIONS`. The
+project also measures how well that works, on a test set written for it. It is retrieval-augmented
+question answering, not an agent. A 4-minute walk-through for showing it live is in
+[DEMO.md](DEMO.md).
+
+```
+question ──> search (BM25 + embeddings, merged) ──> 5 best sections ──> local LLM (Ollama) ──> answer with [§x.y] citations
+                                                                                                   │
+                                  citation check: was each cited section really one the model was given?
+```
+
+**Results in one place** (details, caveats and the experiments are in the steps below):
+
+| | Result |
+|---|---|
+| Search finds the right section in the top 10 | 116 of 126 test questions (92%); 33 of 40 on a held-out set (82%) |
+| Answers (126 questions, 5 sections each) | 97 correct, 6 partial, 4 wrong, 19 refused; labelled by Claude, one labeller, not blind |
+| Cited a section the model was not given | 0 of 126 |
+| Time per answer (laptop GPU) | median 3.76 s; search alone 17 ms |
+| Experiments (chunk size, k, two other embedding models, prompt changes) | none shown to beat the baseline, so the baseline stayed |
+| Tests | 538 passing (513 passing and 25 skipped without the spec data, as in CI) |
+
+Where the code is: `src/specrag/` (`parse.py`, `chunk.py` → `bm25.py`, `embed.py`, `search.py` →
+`answer.py` → `evaluation.py`, `judge.py`, `latency.py`; `api.py` and `static/` for the web page;
+`cli.py` ties them together), `tests/` (one file per module), `testset/` (126 + 40 questions and
+the saved labels), `Dockerfile`, `.github/workflows/ci.yml`.
+
 ## Status
 
 | Step | What | Status |
@@ -13,7 +42,7 @@ Citation-grounded question answering over 3GPP specifications (starting with TS 
 | 5 | Answer evaluation | Done |
 | 6 | Experiments + adversarial review | Done (nothing beat the baseline, including two other embedding models; held-out set added) |
 | 7 | API, web page, Docker, CI | Done; the Docker image was built and run locally and CI passes on GitHub; speed measured (see Step 7) |
-| 8 | README and demo | Not started |
+| 8 | README and demo | Done: summary and results at the top, [DEMO.md](DEMO.md) (questions run on the real system) |
 
 ## Quick start
 
